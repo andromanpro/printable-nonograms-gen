@@ -29,7 +29,7 @@
     // ---- Простые (для разогрева) ----
     {
       id: 'tree_5x5',
-      name: 'Ёлочка',
+      name: { ru: 'Ёлочка', en: 'Mini tree' },
       difficulty: 1,
       grid: fromText(
         '..#..',
@@ -41,7 +41,7 @@
     },
     {
       id: 'plus_5x5',
-      name: 'Плюс',
+      name: { ru: 'Плюс', en: 'Plus' },
       difficulty: 1,
       grid: fromText(
         '..#..',
@@ -53,7 +53,7 @@
     },
     {
       id: 'heart_7x7',
-      name: 'Сердечко мини',
+      name: { ru: 'Сердечко мини', en: 'Mini heart' },
       difficulty: 1,
       grid: fromText(
         '.##.##.',
@@ -67,7 +67,7 @@
     },
     {
       id: 'arrow_8x8',
-      name: 'Стрелка',
+      name: { ru: 'Стрелка', en: 'Arrow' },
       difficulty: 2,
       grid: fromText(
         '....#...',
@@ -84,7 +84,7 @@
     // ---- Силуэты (canvas-сгенерированные, разнообразные формы) ----
     {
       id: 'skull_11x13',
-      name: 'Череп',
+      name: { ru: 'Череп', en: 'Skull' },
       difficulty: 2,
       grid: fromText(
         '...........',
@@ -104,7 +104,7 @@
     },
     {
       id: 'cat_face_13x15',
-      name: 'Котик',
+      name: { ru: 'Котик', en: 'Cat' },
       difficulty: 3,
       grid: fromText(
         '.............',
@@ -126,7 +126,7 @@
     },
     {
       id: 'owl_13x15',
-      name: 'Сова',
+      name: { ru: 'Сова', en: 'Owl' },
       difficulty: 3,
       grid: fromText(
         '.............',
@@ -148,7 +148,7 @@
     },
     {
       id: 'tulip_11x15',
-      name: 'Тюльпан',
+      name: { ru: 'Тюльпан', en: 'Tulip' },
       difficulty: 3,
       grid: fromText(
         '...........',
@@ -170,7 +170,7 @@
     },
     {
       id: 'guitar_11x17',
-      name: 'Гитара',
+      name: { ru: 'Гитара', en: 'Guitar' },
       difficulty: 3,
       grid: fromText(
         '...........',
@@ -194,7 +194,7 @@
     },
     {
       id: 'butterfly_17x13',
-      name: 'Бабочка',
+      name: { ru: 'Бабочка', en: 'Butterfly' },
       difficulty: 3,
       grid: fromText(
         '.................',
@@ -214,7 +214,7 @@
     },
     {
       id: 'elephant_17x13',
-      name: 'Слон',
+      name: { ru: 'Слон', en: 'Elephant' },
       difficulty: 3,
       grid: fromText(
         '.................',
@@ -234,7 +234,7 @@
     },
     {
       id: 'fish_17x11',
-      name: 'Рыба',
+      name: { ru: 'Рыба', en: 'Fish' },
       difficulty: 3,
       grid: fromText(
         '.................',
@@ -252,7 +252,7 @@
     },
     {
       id: 'fly_agaric_13x16',
-      name: 'Мухомор',
+      name: { ru: 'Мухомор', en: 'Toadstool' },
       difficulty: 3,
       grid: fromText(
         '....#####....',
@@ -275,7 +275,7 @@
     },
     {
       id: 'rocket_pro_13x17',
-      name: 'Ракета',
+      name: { ru: 'Ракета', en: 'Rocket' },
       difficulty: 3,
       grid: fromText(
         '.............',
@@ -299,7 +299,7 @@
     },
     {
       id: 'balloon_13x18',
-      name: 'Воздушный шар',
+      name: { ru: 'Воздушный шар', en: 'Hot-air balloon' },
       difficulty: 3,
       grid: fromText(
         '......#......',
@@ -324,7 +324,7 @@
     },
     {
       id: 'sailboat_big_18x14',
-      name: 'Парусник',
+      name: { ru: 'Парусник', en: 'Sailboat' },
       difficulty: 3,
       grid: fromText(
         '..................',
@@ -345,7 +345,7 @@
     },
     {
       id: 'castle_17x14',
-      name: 'Замок',
+      name: { ru: 'Замок', en: 'Castle' },
       difficulty: 3,
       grid: fromText(
         '...#.........#...',
@@ -366,7 +366,7 @@
     },
     {
       id: 'tree_13x15',
-      name: 'Большая ёлка',
+      name: { ru: 'Большая ёлка', en: 'Christmas tree' },
       difficulty: 3,
       grid: fromText(
         '......#......',

@@ -43,7 +43,7 @@
       if (puzzle) {
         document.getElementById('puzzle-select').value = puzzle.id;
         loadPuzzle(puzzle.id);
-        setStatus(NG.I18n.t('status.created', { name: puzzle.name }));
+        setStatus(NG.I18n.t('status.created', { name: NG.I18n.puzzleName(puzzle) }));
       }
     };
 
@@ -128,7 +128,7 @@
         const opt = document.createElement('option');
         opt.value = p.id;
         const dims = NG.Grid.dimensions(p);
-        opt.textContent = '✎ ' + p.name + ' (' + dims.width + '×' + dims.height + ')';
+        opt.textContent = '✎ ' + NG.I18n.puzzleName(p) + ' (' + dims.width + '×' + dims.height + ')';
         grp.appendChild(opt);
       }
       sel.appendChild(grp);
@@ -141,7 +141,7 @@
         const opt = document.createElement('option');
         opt.value = p.id;
         const dims = NG.Grid.dimensions(p);
-        opt.textContent = p.name + ' (' + dims.width + '×' + dims.height + ')';
+        opt.textContent = NG.I18n.puzzleName(p) + ' (' + dims.width + '×' + dims.height + ')';
         target.appendChild(opt);
       }
       if (grp) sel.appendChild(grp);
@@ -151,7 +151,7 @@
 
   function onDeletePuzzle() {
     if (!currentPuzzle || !currentPuzzle.isUser) return;
-    if (!confirm('Удалить паззл «' + currentPuzzle.name + '»?')) return;
+    if (!confirm(NG.I18n.t('editor.status.confirm_delete', { name: NG.I18n.puzzleName(currentPuzzle) }))) return;
     NG.DataLoader.removeUserPuzzle(currentPuzzle.id);
     renderPuzzleSelect();
     if (NG.PUZZLES.length > 0) {

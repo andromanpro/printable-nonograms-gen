@@ -327,8 +327,20 @@
     applyToDOM();
   }
 
+  // Получить локализованное имя паззла. Поддерживает форматы:
+  //   - строка ("Котик") — возвращается как есть (legacy / user-puzzles)
+  //   - объект { ru: 'Котик', en: 'Cat' } — выбирается текущий язык
+  function puzzleName(puzzle) {
+    if (!puzzle) return '';
+    const n = puzzle.name;
+    if (n && typeof n === 'object') {
+      return n[currentLang] || n.ru || n.en || puzzle.id;
+    }
+    return n || puzzle.id;
+  }
+
   window.NG = window.NG || {};
-  NG.I18n = { t, setLang, applyToDOM, getLang: () => currentLang, init };
+  NG.I18n = { t, setLang, applyToDOM, getLang: () => currentLang, init, puzzleName };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

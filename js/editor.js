@@ -38,7 +38,9 @@
 
   function loadFrom(puzzle) {
     state.id = puzzle.id;
-    state.name = puzzle.name;
+    // Используем локализованное имя для отображения. Для user-паззлов
+    // name это строка, для встроенных — объект {ru, en}.
+    state.name = NG.I18n.puzzleName(puzzle);
     state.width = puzzle.grid[0].length;
     state.height = puzzle.grid.length;
     state.grid = puzzle.grid.map(row => row.slice());
@@ -184,7 +186,7 @@
         const opt = document.createElement('option');
         opt.value = p.id;
         const dims = NG.Grid.dimensions(p);
-        opt.textContent = '✎ ' + p.name + ' (' + dims.width + '×' + dims.height + ')';
+        opt.textContent = '✎ ' + NG.I18n.puzzleName(p) + ' (' + dims.width + '×' + dims.height + ')';
         if (p.id === state.id) opt.selected = true;
         grp.appendChild(opt);
       }
@@ -197,7 +199,7 @@
         const opt = document.createElement('option');
         opt.value = p.id;
         const dims = NG.Grid.dimensions(p);
-        opt.textContent = p.name + ' (' + dims.width + '×' + dims.height + ')';
+        opt.textContent = NG.I18n.puzzleName(p) + ' (' + dims.width + '×' + dims.height + ')';
         if (p.id === state.id) opt.selected = true;
         grp.appendChild(opt);
       }
