@@ -49,6 +49,23 @@ html, body {
   background: var(--color-panel-bg);
   border-bottom: 1px solid var(--color-panel-border);
 }
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.topbar-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.topbar-controls select,
+.topbar-controls button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
 .app-title { margin: 0 0 4px; font-size: 22px; font-weight: 700; }
 .app-sub { margin: 0 0 14px; color: var(--color-muted); font-size: 14px; }
 
@@ -250,7 +267,9 @@ main {
   max-width: 100%;
   max-height: 240px;
   object-fit: contain;
-  background: #fff repeating-conic-gradient(#eee 0% 25%, transparent 0% 50%) 0 0/16px 16px;
+  background: var(--color-panel-bg);
+  background-image: repeating-conic-gradient(rgba(128,128,128,0.15) 0% 25%, transparent 0% 50%);
+  background-size: 16px 16px;
   border: 1px solid var(--color-panel-border);
   border-radius: 4px;
 }

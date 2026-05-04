@@ -121,7 +121,7 @@
     const total = w * h;
     const pct = Math.round(filled / total * 100);
     document.getElementById('import-stats').textContent =
-      `${w}×${h}, закрашено ${filled} из ${total} (${pct}%)`;
+      NG.I18n.t('import.stats', { w, h, filled, total, pct });
   }
 
   async function onFileSelected(ev) {
@@ -135,17 +135,17 @@
       orig.src = sourceImage.src;
       orig.style.display = 'block';
       // Имя по умолчанию из файла
-      document.getElementById('import-name').value = lastSourceFilename || 'Картинка';
+      document.getElementById('import-name').value = lastSourceFilename || NG.I18n.t('import.default_name');
       show();
       refreshPreview();
     } catch (e) {
-      alert('Ошибка загрузки: ' + e.message);
+      alert(NG.I18n.t('import.error.read', { msg: e.message }));
     }
   }
 
   function onCreate() {
     if (!sourceImage) {
-      alert('Сначала выберите картинку.');
+      alert(NG.I18n.t('import.error.no_image'));
       return;
     }
     const { w, h, threshold, invert } = getOpts();
@@ -154,14 +154,14 @@
     let filled = 0;
     for (const row of grid) for (const v of row) if (v === 1) filled++;
     if (filled === 0) {
-      alert('Все клетки пустые. Поднимите threshold или включите «инвертировать».');
+      alert(NG.I18n.t('import.error.empty_grid'));
       return;
     }
     if (filled === w * h) {
-      alert('Все клетки закрашены. Опустите threshold.');
+      alert(NG.I18n.t('import.error.full_grid'));
       return;
     }
-    const name = (document.getElementById('import-name').value || 'Картинка').trim();
+    const name = (document.getElementById('import-name').value || NG.I18n.t('import.default_name')).trim();
     const id = 'user_img_' + Date.now().toString(36);
     const puzzle = {
       id, name, grid,
@@ -170,7 +170,7 @@
     };
     const result = NG.DataLoader.addUserPuzzle(puzzle);
     if (!result.ok) {
-      alert('Не удалось сохранить: ' + result.error);
+      alert(NG.I18n.t('import.error.save', { msg: result.error }));
       return;
     }
     // Уведомить app.js — он перерисует список и переключится на новый паззл.
@@ -189,22 +189,21 @@
     const rh = NG.Grid.rowHints(grid);
     const ch = NG.Grid.colHints(grid);
     const status = document.getElementById('import-uniqueness');
-    status.textContent = '⏳ Анализ…';
+    status.textContent = NG.I18n.t('status.analyzing_short');
     status.className = 'import-uniqueness timeout';
-    // Запускаем через setTimeout чтобы UI успел отрисовать индикатор
     setTimeout(() => {
       const result = NG.Solver.solve(rh, ch, w, h, { timeoutMs: 1500 });
       if (result.timeout) {
-        status.textContent = '⏱ Слишком сложно для анализа за 1.5 с (паззл может быть и решаемым)';
+        status.textContent = NG.I18n.t('import.status.timeout');
         status.className = 'import-uniqueness timeout';
       } else if (result.unsolvable) {
-        status.textContent = '✗ Подсказки противоречивы: ' + result.reason;
+        status.textContent = NG.I18n.t('import.status.unsolvable', { reason: result.reason });
         status.className = 'import-uniqueness error';
       } else if (result.unique) {
-        status.textContent = '✓ Решается логически и единственным способом';
+        status.textContent = NG.I18n.t('import.status.unique');
         status.className = 'import-uniqueness unique';
       } else {
-        status.textContent = '⚠ Несколько решений — паззл неоднозначный (требует угадывания). Можно создать, но логически он не идеальный.';
+        status.textContent = NG.I18n.t('import.status.ambiguous');
         status.className = 'import-uniqueness ambiguous';
       }
     }, 30);

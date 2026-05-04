@@ -29,7 +29,7 @@
 
   function newEmpty(width, height) {
     state.id = makeId();
-    state.name = 'Новый паззл';
+    state.name = NG.I18n.getLang() === 'en' ? 'New puzzle' : 'Новый паззл';
     state.width = width;
     state.height = height;
     state.grid = Array.from({ length: height }, () => new Array(width).fill(0));
@@ -47,7 +47,8 @@
 
   function clonePuzzle() {
     state.id = makeId();
-    state.name = state.name + ' (копия)';
+    const suffix = NG.I18n.getLang() === 'en' ? ' (copy)' : ' (копия)';
+    state.name = state.name + suffix;
     state.isUser = true;
   }
 
@@ -85,8 +86,9 @@
     for (const row of state.grid) for (const v of row) if (v === 1) filled++;
     const total = state.width * state.height;
     const pct = total > 0 ? Math.round(filled / total * 100) : 0;
-    $('editor-stats').textContent =
-      `${state.width}×${state.height} = ${total} клеток · закрашено ${filled} (${pct}%)`;
+    $('editor-stats').textContent = NG.I18n.t('editor.stats', {
+      w: state.width, h: state.height, total, filled, pct
+    });
     // Сбрасываем сообщение об уникальности — оно устарело
     const u = $('editor-uniqueness');
     if (u && u.textContent) {
@@ -177,7 +179,7 @@
     const builtinPzs = NG.PUZZLES.filter(p => !p.isUser);
     if (userPzs.length > 0) {
       const grp = document.createElement('optgroup');
-      grp.label = 'Свои';
+      grp.label = NG.I18n.t('group.user');
       for (const p of userPzs) {
         const opt = document.createElement('option');
         opt.value = p.id;
@@ -190,7 +192,7 @@
     }
     if (builtinPzs.length > 0) {
       const grp = document.createElement('optgroup');
-      grp.label = 'Встроенные';
+      grp.label = NG.I18n.t('group.builtin');
       for (const p of builtinPzs) {
         const opt = document.createElement('option');
         opt.value = p.id;
@@ -228,18 +230,18 @@
 
   function applyChanges() {
     if (!state.isUser) {
-      setStatus('Встроенный паззл нельзя изменить. Клонируйте сначала.', 'err');
+      setStatus(NG.I18n.t('editor.status.no_user'), 'err');
       return false;
     }
-    state.name = $('editor-name').value.trim() || 'Без названия';
+    state.name = $('editor-name').value.trim() || (NG.I18n.getLang() === 'en' ? 'Untitled' : 'Без названия');
     let filled = 0;
     for (const row of state.grid) for (const v of row) if (v === 1) filled++;
     if (filled === 0) {
-      setStatus('Нечего сохранять — все клетки пустые.', 'err');
+      setStatus(NG.I18n.t('editor.status.no_data'), 'err');
       return false;
     }
     if (filled === state.width * state.height) {
-      setStatus('Нельзя сохранить полностью закрашенный паззл.', 'err');
+      setStatus(NG.I18n.t('editor.status.full'), 'err');
       return false;
     }
     const puzzle = {
@@ -251,10 +253,10 @@
     };
     const result = NG.DataLoader.addUserPuzzle(puzzle);
     if (!result.ok) {
-      setStatus('Ошибка сохранения: ' + result.error, 'err');
+      setStatus(NG.I18n.t('editor.status.save_err', { msg: result.error }), 'err');
       return false;
     }
-    setStatus('✓ Сохранено: «' + state.name + '»', 'ok');
+    setStatus(NG.I18n.t('editor.status.saved', { name: state.name }), 'ok');
     if (typeof window.onUserPuzzleAdded === 'function') {
       window.onUserPuzzleAdded(result.puzzle);
     }
@@ -277,18 +279,19 @@
     a.download = (state.name.replace(/[^a-zа-я0-9_-]/gi, '_') || 'puzzle') + '.json';
     document.body.appendChild(a);
     a.click();
+    const filename = a.download;
     setTimeout(() => {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }, 100);
-    setStatus('Скачан ' + a.download, 'ok');
+    setStatus(NG.I18n.t('editor.downloaded', { filename }), 'ok');
   }
 
   function deletePuzzle() {
     if (!state.isUser) return;
-    if (!confirm('Удалить паззл «' + state.name + '»?')) return;
+    if (!confirm(NG.I18n.t('editor.status.confirm_delete', { name: state.name }))) return;
     NG.DataLoader.removeUserPuzzle(state.id);
-    setStatus('Удалено.', 'ok');
+    setStatus(NG.I18n.t('editor.status.deleted'), 'ok');
     if (typeof window.onUserPuzzleAdded === 'function') {
       window.onUserPuzzleAdded(null);
     }
@@ -299,7 +302,7 @@
 
   function clearGrid() {
     if (!state.isUser) return;
-    if (!confirm('Стереть всю сетку?')) return;
+    if (!confirm(NG.I18n.t('editor.status.confirm_clear'))) return;
     for (let r = 0; r < state.height; r++) state.grid[r].fill(0);
     renderGrid();
     refreshStats();
@@ -319,12 +322,12 @@
     const w = parseInt($('editor-width').value, 10);
     const h = parseInt($('editor-height').value, 10);
     if (!w || !h || w < 3 || h < 3 || w > 50 || h > 50) {
-      setStatus('Размер должен быть от 3 до 50.', 'err');
+      setStatus(NG.I18n.t('editor.status.size_invalid'), 'err');
       return;
     }
     if (w === state.width && h === state.height) return;
     if (state.grid && state.grid.flat().some(v => v === 1)) {
-      if (!confirm('Изменение размера обнулит текущую сетку. Продолжить?')) {
+      if (!confirm(NG.I18n.t('editor.status.confirm_resize'))) {
         $('editor-width').value = state.width;
         $('editor-height').value = state.height;
         return;
@@ -335,17 +338,17 @@
     state.grid = Array.from({ length: h }, () => new Array(w).fill(0));
     renderGrid();
     refreshStats();
-    setStatus('Размер изменён.', 'ok');
+    setStatus(NG.I18n.t('editor.status.size_changed'), 'ok');
   }
 
   function checkUniqueness() {
     const status = $('editor-uniqueness');
-    status.textContent = '⏳ Проверка…';
+    status.textContent = NG.I18n.t('status.analyzing_short');
     status.className = 'editor-uniqueness timeout';
     setTimeout(() => {
       const filled = state.grid.flat().filter(v => v === 1).length;
       if (filled === 0) {
-        status.textContent = 'Нечего проверять — пустая сетка.';
+        status.textContent = NG.I18n.t('editor.status.empty');
         status.className = 'editor-uniqueness';
         return;
       }
@@ -353,16 +356,16 @@
       const ch = NG.Grid.colHints(state.grid);
       const result = NG.Solver.solve(rh, ch, state.width, state.height, { timeoutMs: 1500 });
       if (result.timeout) {
-        status.textContent = '⏱ Слишком сложно за 1.5 с';
+        status.textContent = NG.I18n.t('editor.uniqueness.timeout');
         status.className = 'editor-uniqueness timeout';
       } else if (result.unsolvable) {
-        status.textContent = '✗ ' + result.reason;
+        status.textContent = NG.I18n.t('editor.uniqueness.error', { reason: result.reason });
         status.className = 'editor-uniqueness error';
       } else if (result.unique) {
-        status.textContent = '✓ Решается логически и единственным образом';
+        status.textContent = NG.I18n.t('editor.uniqueness.unique');
         status.className = 'editor-uniqueness unique';
       } else {
-        status.textContent = '⚠ Несколько решений — паззл неоднозначный';
+        status.textContent = NG.I18n.t('editor.uniqueness.ambiguous');
         status.className = 'editor-uniqueness ambiguous';
       }
     }, 30);
@@ -416,7 +419,7 @@
     $('btn-editor-clone').addEventListener('click', () => {
       clonePuzzle();
       renderAll();
-      setStatus('Клонировано. Нажмите «✓ Применить» чтобы сохранить.', 'ok');
+      setStatus(NG.I18n.t('editor.status.cloned'), 'ok');
     });
     $('btn-editor-resize').addEventListener('click', applyResize);
     $('btn-editor-apply').addEventListener('click', applyChanges);

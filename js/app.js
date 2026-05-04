@@ -21,9 +21,10 @@
 
   function init() {
     if (!window.NG || !NG.PUZZLES || NG.PUZZLES.length === 0) {
-      showError('Корпус нонограмм не загружен.');
+      showError('Puzzle corpus not loaded / Корпус нонограмм не загружен.');
       return;
     }
+    initThemeAndLang();
     renderPuzzleSelect();
     document.getElementById('btn-check').addEventListener('click', onCheck);
     document.getElementById('btn-clear').addEventListener('click', onClear);
@@ -39,9 +40,11 @@
     // Hook для image-importer: обновить список и переключиться на новый паззл.
     window.onUserPuzzleAdded = function (puzzle) {
       renderPuzzleSelect();
-      document.getElementById('puzzle-select').value = puzzle.id;
-      loadPuzzle(puzzle.id);
-      setStatus('Создан паззл «' + puzzle.name + '». Решайте!');
+      if (puzzle) {
+        document.getElementById('puzzle-select').value = puzzle.id;
+        loadPuzzle(puzzle.id);
+        setStatus(NG.I18n.t('status.created', { name: puzzle.name }));
+      }
     };
 
     // Восстанавливаем выбранный режим утолщений
@@ -63,14 +66,64 @@
     loadPuzzle(NG.PUZZLES[0].id);
   }
 
+  // ---- Тема и язык ----
+  const THEME_KEY = 'ng_theme_v1';
+  function applyTheme(theme) {
+    document.body.classList.toggle('theme-dark', theme === 'dark');
+    const btn = document.getElementById('btn-theme-toggle');
+    if (btn) {
+      // Кнопка показывает что переключит на (то есть противоположное текущему)
+      btn.textContent = theme === 'dark' ? NG.I18n.t('theme.light') : NG.I18n.t('theme.dark');
+      btn.dataset.i18n = theme === 'dark' ? 'theme.light' : 'theme.dark';
+    }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+  function getStoredTheme() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      if (t === 'light' || t === 'dark') return t;
+    } catch (e) {}
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    return 'light';
+  }
+  function initThemeAndLang() {
+    // Тема
+    applyTheme(getStoredTheme());
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('theme-dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+    }
+    // Язык
+    const langSel = document.getElementById('lang-select');
+    if (langSel && window.NG && NG.I18n) {
+      langSel.value = NG.I18n.getLang();
+      langSel.addEventListener('change', () => {
+        NG.I18n.setLang(langSel.value);
+        // Перерисуем тему-кнопку (текст зависит от языка)
+        applyTheme(document.body.classList.contains('theme-dark') ? 'dark' : 'light');
+        // Перерисуем динамический список паззлов
+        renderPuzzleSelect();
+      });
+    }
+    // Hook для случая, когда другие модули хотят отреагировать на смену языка
+    window.onLangChanged = function () {
+      applyTheme(document.body.classList.contains('theme-dark') ? 'dark' : 'light');
+      renderPuzzleSelect();
+    };
+  }
+
   function renderPuzzleSelect() {
     const sel = document.getElementById('puzzle-select');
+    const previouslySelected = sel.value;
     sel.innerHTML = '';
     const userPuzzles = NG.PUZZLES.filter(p => p.isUser);
     const builtinPuzzles = NG.PUZZLES.filter(p => !p.isUser);
     if (userPuzzles.length > 0) {
       const grp = document.createElement('optgroup');
-      grp.label = 'Свои';
+      grp.label = NG.I18n ? NG.I18n.t('group.user') : 'My puzzles';
       for (const p of userPuzzles) {
         const opt = document.createElement('option');
         opt.value = p.id;
@@ -82,7 +135,7 @@
     }
     if (builtinPuzzles.length > 0) {
       const grp = userPuzzles.length > 0 ? document.createElement('optgroup') : null;
-      if (grp) grp.label = 'Встроенные';
+      if (grp) grp.label = NG.I18n ? NG.I18n.t('group.builtin') : 'Built-in';
       const target = grp || sel;
       for (const p of builtinPuzzles) {
         const opt = document.createElement('option');
@@ -93,6 +146,7 @@
       }
       if (grp) sel.appendChild(grp);
     }
+    if (previouslySelected) sel.value = previouslySelected;
   }
 
   function onDeletePuzzle() {
@@ -122,7 +176,7 @@
     currentState = NG.Grid.blankState(dims.width, dims.height);
     renderBoard();
     document.getElementById('btn-delete-puzzle').hidden = !p.isUser;
-    setStatus('Кликайте по клеткам: ЛКМ — закрасить, ПКМ или Shift+ЛКМ — поставить ×.');
+    setStatus(NG.I18n.t('status.click_help'));
   }
 
   function renderBoard(opts) {
@@ -227,7 +281,7 @@
     // Auto-check: если все правильные клетки закрашены и ничего лишнего — поздравить
     const result = NG.Grid.checkSolution(currentPuzzle.grid, currentState);
     if (result.solved) {
-      setStatus('🎉 Решено! Картинка собрана правильно.');
+      setStatus(NG.I18n.t('status.solved'));
     } else {
       // снять подсветку ошибок при новых движениях
       const cell = gridEl.querySelector(`.nono-cell[data-row="${r}"][data-col="${c}"]`);
@@ -241,40 +295,42 @@
     const gridEl = document.querySelector('#puzzle-container .nono-grid');
     NG.Renderer.markErrors(gridEl, result.errors);
     if (result.solved) {
-      setStatus('🎉 Всё верно. Картинка собрана.');
+      setStatus(NG.I18n.t('status.solved_check'));
     } else {
-      setStatus(`Закрашено ${result.correct} из ${result.total} нужных. Проблем: ${result.errors.length}.`);
+      setStatus(NG.I18n.t('status.partial_check', {
+        correct: result.correct, total: result.total, errors: result.errors.length
+      }));
     }
   }
 
   function onClear() {
     if (!currentPuzzle) return;
-    if (!confirm('Очистить всё, что нарисовано?')) return;
+    if (!confirm(NG.I18n.t('status.confirm_clear'))) return;
     const dims = NG.Grid.dimensions(currentPuzzle);
     currentState = NG.Grid.blankState(dims.width, dims.height);
     renderBoard();
-    setStatus('Сетка очищена.');
+    setStatus(NG.I18n.t('status.cleared'));
   }
 
   function onShowSolution() {
     if (!currentPuzzle) return;
     renderBoard({ showSolution: true });
-    setStatus('Показано решение. Нажмите «Очистить» чтобы убрать подсказку.');
+    setStatus(NG.I18n.t('status.solution_shown'));
   }
 
   function onAnalyze() {
     if (!currentPuzzle) return;
-    setStatus('⏳ Анализ логической решаемости…');
+    setStatus(NG.I18n.t('status.analyzing'));
     setTimeout(() => {
       const result = NG.Solver.checkPuzzle(currentPuzzle, { timeoutMs: 1500 });
       if (result.timeout) {
-        setStatus('⏱ Слишком сложно для анализа за 1.5 с — но это не значит, что паззл неразрешим.');
+        setStatus(NG.I18n.t('status.timeout'));
       } else if (result.unsolvable) {
-        setStatus('✗ Подсказки противоречивы (' + result.reason + '). Это баг в данных паззла.');
+        setStatus(NG.I18n.t('status.unsolvable', { reason: result.reason }));
       } else if (result.unique) {
-        setStatus('✓ Паззл решается логически и единственным способом. Идеальная нонограмма.');
+        setStatus(NG.I18n.t('status.unique'));
       } else {
-        setStatus('⚠ У паззла несколько решений — он неоднозначный. Решая, придётся угадывать на каком-то шаге.');
+        setStatus(NG.I18n.t('status.ambiguous'));
       }
     }, 30);
   }
