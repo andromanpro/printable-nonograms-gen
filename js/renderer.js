@@ -90,9 +90,12 @@
         const userState = state ? state[r][c] : 'empty';
         if (userState === 'filled') cell.classList.add('filled');
         else if (userState === 'crossed') cell.classList.add('crossed');
-        // Граница "5-block": каждые 5 клеток — толстая линия для удобства подсчёта
-        if ((c + 1) % 5 === 0 && c < dims.width - 1) cell.classList.add('right-bold');
-        if ((r + 1) % 5 === 0 && r < dims.height - 1) cell.classList.add('bottom-bold');
+        // Утолщения каждые 5 клеток для удобства подсчёта.
+        // По умолчанию выключены — opts.showBold должен быть явно true.
+        if (opts.showBold) {
+          if ((c + 1) % 5 === 0 && c < dims.width - 1) cell.classList.add('right-bold');
+          if ((r + 1) % 5 === 0 && r < dims.height - 1) cell.classList.add('bottom-bold');
+        }
         if (opts.showSolution) {
           if (puzzle.grid[r][c] === 1) cell.classList.add('solution-filled');
         }

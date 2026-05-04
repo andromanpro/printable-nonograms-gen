@@ -8,6 +8,16 @@
   let isDragging = false;
   let dragMode = null;         // 'fill' | 'cross' | 'erase'
   let dragButton = null;       // 0 (ЛКМ) | 2 (ПКМ)
+  let boldMode = 'auto';       // 'auto' | 'on' | 'off' — утолщения каждые 5 клеток
+
+  const BOLD_KEY = 'ng_bold_mode_v1';
+
+  // Auto-режим: утолщения только если в сетке хотя бы 10 клеток в каком-то измерении.
+  function shouldShowBold(width, height) {
+    if (boldMode === 'on') return true;
+    if (boldMode === 'off') return false;
+    return Math.max(width, height) >= 10;
+  }
 
   function init() {
     if (!window.NG || !NG.PUZZLES || NG.PUZZLES.length === 0) {
@@ -20,6 +30,21 @@
     document.getElementById('btn-show-solution').addEventListener('click', onShowSolution);
     document.getElementById('btn-print').addEventListener('click', () => window.print());
     document.getElementById('puzzle-select').addEventListener('change', onSelectChange);
+
+    // Восстанавливаем выбранный режим утолщений
+    try {
+      const saved = localStorage.getItem(BOLD_KEY);
+      if (saved === 'auto' || saved === 'on' || saved === 'off') boldMode = saved;
+    } catch (e) {}
+    const boldSel = document.getElementById('bold-mode');
+    if (boldSel) {
+      boldSel.value = boldMode;
+      boldSel.addEventListener('change', () => {
+        boldMode = boldSel.value;
+        try { localStorage.setItem(BOLD_KEY, boldMode); } catch (e) {}
+        if (currentPuzzle) renderBoard();
+      });
+    }
 
     // Загружаем первый паззл
     loadPuzzle(NG.PUZZLES[0].id);
@@ -51,9 +76,11 @@
     setStatus('Кликайте по клеткам: ЛКМ — закрасить, ПКМ или Shift+ЛКМ — поставить ×.');
   }
 
-  function renderBoard() {
+  function renderBoard(opts) {
     const container = document.getElementById('puzzle-container');
-    NG.Renderer.render(currentPuzzle, currentState, container);
+    const dims = NG.Grid.dimensions(currentPuzzle);
+    const showBold = shouldShowBold(dims.width, dims.height);
+    NG.Renderer.render(currentPuzzle, currentState, container, Object.assign({ showBold }, opts || {}));
     bindGridEvents();
   }
 
@@ -182,9 +209,7 @@
 
   function onShowSolution() {
     if (!currentPuzzle) return;
-    const container = document.getElementById('puzzle-container');
-    NG.Renderer.render(currentPuzzle, currentState, container, { showSolution: true });
-    bindGridEvents();
+    renderBoard({ showSolution: true });
     setStatus('Показано решение. Нажмите «Очистить» чтобы убрать подсказку.');
   }
 
