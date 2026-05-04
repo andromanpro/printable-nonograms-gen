@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Японский кроссворд (нонограмма)</title>
-  <link rel="stylesheet" href="css/ui.css?v=3">
-  <link rel="stylesheet" href="css/print.css?v=3">
+  <link rel="stylesheet" href="css/ui.css?v=7">
+  <link rel="stylesheet" href="css/print.css?v=7">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
     <button id="btn-print" type="button">Печать</button>
     <button id="btn-analyze" type="button" class="btn-subtle" title="Проверить логическую решаемость и уникальность паззла">🔍 Анализ</button>
     <button id="btn-import-image" type="button" class="btn-subtle" title="Импортировать картинку (PNG/JPG/SVG) и автоматически создать из неё нонограмму" aria-expanded="false">📷 Импорт картинки</button>
+    <button id="btn-open-editor" type="button" class="btn-subtle" title="Открыть редактор паззлов">✎ Редактор</button>
     <button id="btn-delete-puzzle" type="button" class="btn-subtle" title="Удалить выбранный пользовательский паззл" hidden>🗑 Удалить</button>
     <label for="bold-mode" title="Утолщения каждые 5 клеток для удобства подсчёта">5-блоки:</label>
     <select id="bold-mode" title="Авто — показывать только на сетках от 10×10">
@@ -89,12 +90,58 @@
   <div id="puzzle-container"></div>
 </main>
 
-<script src="data/puzzles.js?v=3"></script>
-<script src="js/grid.js?v=3"></script>
-<script src="js/solver.js?v=3"></script>
-<script src="js/renderer.js?v=3"></script>
-<script src="js/data-loader.js?v=3"></script>
-<script src="js/image-importer.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<section class="editor-panel" id="editor-panel" hidden>
+  <div class="editor-toolbar">
+    <button id="btn-editor-back" type="button" class="btn-subtle">← К паззлу</button>
+    <select id="editor-source-select" title="Открыть существующий паззл для редактирования"></select>
+    <button id="btn-editor-new" type="button" class="btn-subtle">+ Новый</button>
+    <button id="btn-editor-clone" type="button" class="btn-subtle" title="Создать редактируемую копию текущего">⧉ Клонировать</button>
+    <span class="editor-toolbar-spacer"></span>
+    <span id="editor-readonly-tag" class="editor-readonly-tag" hidden>встроенный — read-only</span>
+  </div>
+
+  <div class="editor-meta">
+    <label>Имя паззла
+      <input type="text" id="editor-name" placeholder="Котик">
+    </label>
+    <label>Ширина
+      <input type="number" id="editor-width" min="3" max="50" value="10">
+    </label>
+    <label>Высота
+      <input type="number" id="editor-height" min="3" max="50" value="10">
+    </label>
+    <button type="button" id="btn-editor-resize" class="btn-subtle" title="Применить новый размер (текущая сетка обнулится)">Изменить размер</button>
+  </div>
+
+  <div class="editor-body">
+    <div class="editor-canvas-wrap">
+      <div class="editor-canvas-hint">ЛКМ — закрашивать / стирать (drag для серии). ПКМ — режим стирания.</div>
+      <div id="editor-grid" class="editor-grid"></div>
+    </div>
+    <aside class="editor-side">
+      <div class="editor-stats" id="editor-stats">—</div>
+      <div class="editor-uniqueness" id="editor-uniqueness"></div>
+      <button id="btn-editor-uniqueness" type="button" class="btn-subtle">🔍 Проверить уникальность</button>
+      <button id="btn-editor-clear" type="button" class="btn-subtle">Очистить сетку</button>
+      <button id="btn-editor-invert" type="button" class="btn-subtle" title="Инвертировать все клетки">⇅ Инвертировать</button>
+    </aside>
+  </div>
+
+  <div class="editor-footer">
+    <button id="btn-editor-apply" type="button" class="btn-primary">✓ Применить</button>
+    <button id="btn-editor-download" type="button">⬇ Скачать .json</button>
+    <button id="btn-editor-delete" type="button" class="btn-subtle" hidden>🗑 Удалить паззл</button>
+    <span id="editor-status" class="editor-status"></span>
+  </div>
+</section>
+
+<script src="data/puzzles.js?v=7"></script>
+<script src="js/grid.js?v=7"></script>
+<script src="js/solver.js?v=7"></script>
+<script src="js/renderer.js?v=7"></script>
+<script src="js/data-loader.js?v=7"></script>
+<script src="js/image-importer.js?v=7"></script>
+<script src="js/editor.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

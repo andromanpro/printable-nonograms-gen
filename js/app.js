@@ -30,6 +30,9 @@
     document.getElementById('btn-show-solution').addEventListener('click', onShowSolution);
     document.getElementById('btn-print').addEventListener('click', () => window.print());
     document.getElementById('btn-analyze').addEventListener('click', onAnalyze);
+    document.getElementById('btn-open-editor').addEventListener('click', () => {
+      if (NG.Editor) NG.Editor.show(currentPuzzle ? currentPuzzle.id : null);
+    });
     document.getElementById('puzzle-select').addEventListener('change', onSelectChange);
     document.getElementById('btn-delete-puzzle').addEventListener('click', onDeletePuzzle);
 
