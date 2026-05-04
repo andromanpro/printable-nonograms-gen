@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Японский кроссворд (нонограмма)</title>
+  <link rel="stylesheet" href="css/ui.css?v=1">
+  <link rel="stylesheet" href="css/print.css?v=1">
+</head>
+<body>
+
+<header class="controls">
+  <h1 class="app-title">Японский кроссворд</h1>
+  <p class="app-sub">
+    Кликайте по клеткам, чтобы получилась картинка.
+    <strong>ЛКМ</strong> — закрасить, <strong>ПКМ</strong> или <strong>Shift+ЛКМ</strong> — поставить × (точно пусто).
+  </p>
+
+  <div class="ctrl-row">
+    <label for="puzzle-select">Паззл:</label>
+    <select id="puzzle-select"></select>
+    <button id="btn-check" type="button">Проверить</button>
+    <button id="btn-clear" type="button" class="btn-subtle">Очистить</button>
+    <button id="btn-show-solution" type="button" class="btn-subtle">Показать решение</button>
+    <button id="btn-print" type="button">Печать</button>
+  </div>
+
+  <p class="status" id="status">Загрузка…</p>
+</header>
+
+<main>
+  <div id="puzzle-container"></div>
+</main>
+
+<script src="data/puzzles.js?v=1"></script>
+<script src="js/grid.js?v=1"></script>
+<script src="js/renderer.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
