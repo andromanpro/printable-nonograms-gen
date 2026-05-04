@@ -182,6 +182,34 @@
     document.getElementById('input-import-image').value = '';
   }
 
+  function runUniquenessCheck() {
+    if (!sourceImage) return;
+    const { w, h, threshold, invert } = getOpts();
+    const { grid } = imageToGrid(sourceImage, w, h, threshold, invert);
+    const rh = NG.Grid.rowHints(grid);
+    const ch = NG.Grid.colHints(grid);
+    const status = document.getElementById('import-uniqueness');
+    status.textContent = '⏳ Анализ…';
+    status.className = 'import-uniqueness timeout';
+    // Запускаем через setTimeout чтобы UI успел отрисовать индикатор
+    setTimeout(() => {
+      const result = NG.Solver.solve(rh, ch, w, h, { timeoutMs: 1500 });
+      if (result.timeout) {
+        status.textContent = '⏱ Слишком сложно для анализа за 1.5 с (паззл может быть и решаемым)';
+        status.className = 'import-uniqueness timeout';
+      } else if (result.unsolvable) {
+        status.textContent = '✗ Подсказки противоречивы: ' + result.reason;
+        status.className = 'import-uniqueness error';
+      } else if (result.unique) {
+        status.textContent = '✓ Решается логически и единственным способом';
+        status.className = 'import-uniqueness unique';
+      } else {
+        status.textContent = '⚠ Несколько решений — паззл неоднозначный (требует угадывания). Можно создать, но логически он не идеальный.';
+        status.className = 'import-uniqueness ambiguous';
+      }
+    }, 30);
+  }
+
   function init() {
     document.getElementById('btn-import-image').addEventListener('click', () => {
       document.getElementById('input-import-image').click();
@@ -189,9 +217,15 @@
     document.getElementById('input-import-image').addEventListener('change', onFileSelected);
     document.getElementById('import-cancel').addEventListener('click', hide);
     document.getElementById('btn-import-create').addEventListener('click', onCreate);
+    document.getElementById('btn-import-analyze').addEventListener('click', runUniquenessCheck);
     ['import-size', 'import-threshold', 'import-invert'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('input', refreshPreview);
+      if (el) el.addEventListener('input', () => {
+        refreshPreview();
+        // Сбрасываем сообщение об уникальности при изменении настроек
+        const u = document.getElementById('import-uniqueness');
+        if (u) { u.textContent = ''; u.className = 'import-uniqueness'; }
+      });
     });
     // Лейбл текущего threshold-значения
     const thr = document.getElementById('import-threshold');

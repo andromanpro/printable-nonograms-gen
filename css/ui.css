@@ -294,4 +294,18 @@ main {
   display: flex;
   gap: 8px;
   margin-top: 6px;
+  flex-wrap: wrap;
 }
+.import-uniqueness {
+  margin-top: 8px;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.import-uniqueness.unique { background: #e6f6e6; color: #1a5a1a; }
+.import-uniqueness.ambiguous { background: #fdeecf; color: #6a4a10; }
+.import-uniqueness.timeout { background: #f0f0f0; color: var(--color-muted); }
+.import-uniqueness.error { background: #fde9e6; color: var(--color-accent); }
+body.theme-dark .import-uniqueness.unique { background: #1a3a1a; color: #aaffaa; }
+body.theme-dark .import-uniqueness.ambiguous { background: #4a3520; color: #ffd070; }
+body.theme-dark .import-uniqueness.timeout { background: #2a2f3a; }

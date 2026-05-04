@@ -29,6 +29,7 @@
     document.getElementById('btn-clear').addEventListener('click', onClear);
     document.getElementById('btn-show-solution').addEventListener('click', onShowSolution);
     document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('btn-analyze').addEventListener('click', onAnalyze);
     document.getElementById('puzzle-select').addEventListener('change', onSelectChange);
     document.getElementById('btn-delete-puzzle').addEventListener('click', onDeletePuzzle);
 
@@ -256,6 +257,23 @@
     if (!currentPuzzle) return;
     renderBoard({ showSolution: true });
     setStatus('Показано решение. Нажмите «Очистить» чтобы убрать подсказку.');
+  }
+
+  function onAnalyze() {
+    if (!currentPuzzle) return;
+    setStatus('⏳ Анализ логической решаемости…');
+    setTimeout(() => {
+      const result = NG.Solver.checkPuzzle(currentPuzzle, { timeoutMs: 1500 });
+      if (result.timeout) {
+        setStatus('⏱ Слишком сложно для анализа за 1.5 с — но это не значит, что паззл неразрешим.');
+      } else if (result.unsolvable) {
+        setStatus('✗ Подсказки противоречивы (' + result.reason + '). Это баг в данных паззла.');
+      } else if (result.unique) {
+        setStatus('✓ Паззл решается логически и единственным способом. Идеальная нонограмма.');
+      } else {
+        setStatus('⚠ У паззла несколько решений — он неоднозначный. Решая, придётся угадывать на каком-то шаге.');
+      }
+    }, 30);
   }
 
   function setStatus(msg) {

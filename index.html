@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Японский кроссворд (нонограмма)</title>
-  <link rel="stylesheet" href="css/ui.css?v=2">
-  <link rel="stylesheet" href="css/print.css?v=2">
+  <link rel="stylesheet" href="css/ui.css?v=3">
+  <link rel="stylesheet" href="css/print.css?v=3">
 </head>
 <body>
 
@@ -22,6 +22,7 @@
     <button id="btn-clear" type="button" class="btn-subtle">Очистить</button>
     <button id="btn-show-solution" type="button" class="btn-subtle">Показать решение</button>
     <button id="btn-print" type="button">Печать</button>
+    <button id="btn-analyze" type="button" class="btn-subtle" title="Проверить логическую решаемость и уникальность паззла">🔍 Анализ</button>
     <button id="btn-import-image" type="button" class="btn-subtle" title="Импортировать картинку (PNG/JPG/SVG) и автоматически создать из неё нонограмму" aria-expanded="false">📷 Импорт картинки</button>
     <button id="btn-delete-puzzle" type="button" class="btn-subtle" title="Удалить выбранный пользовательский паззл" hidden>🗑 Удалить</button>
     <label for="bold-mode" title="Утолщения каждые 5 клеток для удобства подсчёта">5-блоки:</label>
@@ -73,8 +74,10 @@
         </label>
         <div class="import-actions">
           <button id="btn-import-create" type="button" class="btn-primary">Создать паззл</button>
+          <button id="btn-import-analyze" type="button" class="btn-subtle" title="Проверить логическую уникальность до создания">🔍 Анализ</button>
           <button id="import-cancel" type="button" class="btn-subtle">Отмена</button>
         </div>
+        <div class="import-uniqueness" id="import-uniqueness"></div>
       </div>
     </div>
   </section>
@@ -86,11 +89,12 @@
   <div id="puzzle-container"></div>
 </main>
 
-<script src="data/puzzles.js?v=2"></script>
-<script src="js/grid.js?v=2"></script>
-<script src="js/renderer.js?v=2"></script>
-<script src="js/data-loader.js?v=2"></script>
-<script src="js/image-importer.js?v=2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="data/puzzles.js?v=3"></script>
+<script src="js/grid.js?v=3"></script>
+<script src="js/solver.js?v=3"></script>
+<script src="js/renderer.js?v=3"></script>
+<script src="js/data-loader.js?v=3"></script>
+<script src="js/image-importer.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
