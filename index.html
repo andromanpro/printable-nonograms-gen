@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Японский кроссворд (нонограмма)</title>
-  <link rel="stylesheet" href="css/ui.css?v=1">
-  <link rel="stylesheet" href="css/print.css?v=1">
+  <link rel="stylesheet" href="css/ui.css?v=2">
+  <link rel="stylesheet" href="css/print.css?v=2">
 </head>
 <body>
 
@@ -22,6 +22,8 @@
     <button id="btn-clear" type="button" class="btn-subtle">Очистить</button>
     <button id="btn-show-solution" type="button" class="btn-subtle">Показать решение</button>
     <button id="btn-print" type="button">Печать</button>
+    <button id="btn-import-image" type="button" class="btn-subtle" title="Импортировать картинку (PNG/JPG/SVG) и автоматически создать из неё нонограмму" aria-expanded="false">📷 Импорт картинки</button>
+    <button id="btn-delete-puzzle" type="button" class="btn-subtle" title="Удалить выбранный пользовательский паззл" hidden>🗑 Удалить</button>
     <label for="bold-mode" title="Утолщения каждые 5 клеток для удобства подсчёта">5-блоки:</label>
     <select id="bold-mode" title="Авто — показывать только на сетках от 10×10">
       <option value="auto">Авто (≥10)</option>
@@ -30,6 +32,53 @@
     </select>
   </div>
 
+  <input type="file" id="input-import-image" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/svg+xml" hidden>
+
+  <section class="import-panel" id="import-panel" hidden>
+    <h3 class="import-title">Импорт картинки в нонограмму</h3>
+    <div class="import-body">
+      <div class="import-col">
+        <div class="import-label">Оригинал</div>
+        <img id="import-preview-orig" alt="Оригинал картинки" style="display:none;">
+      </div>
+      <div class="import-col">
+        <div class="import-label">Превью нонограммы</div>
+        <canvas id="import-preview-canvas"></canvas>
+        <div class="import-stats" id="import-stats">—</div>
+      </div>
+      <div class="import-col import-controls">
+        <label>
+          Имя паззла
+          <input type="text" id="import-name" placeholder="Название">
+        </label>
+        <label>
+          Размер сетки
+          <select id="import-size">
+            <option value="10x10">10×10</option>
+            <option value="15x15" selected>15×15</option>
+            <option value="20x20">20×20</option>
+            <option value="25x25">25×25</option>
+            <option value="20x15">20×15 (альбом)</option>
+            <option value="15x20">15×20 (книжный)</option>
+            <option value="30x30">30×30</option>
+          </select>
+        </label>
+        <label>
+          Порог темноты: <span id="import-threshold-val">128</span>
+          <input type="range" id="import-threshold" min="0" max="255" value="128">
+        </label>
+        <label>
+          <input type="checkbox" id="import-invert">
+          Инвертировать (светлое → закрашено)
+        </label>
+        <div class="import-actions">
+          <button id="btn-import-create" type="button" class="btn-primary">Создать паззл</button>
+          <button id="import-cancel" type="button" class="btn-subtle">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <p class="status" id="status">Загрузка…</p>
 </header>
 
@@ -37,9 +86,11 @@
   <div id="puzzle-container"></div>
 </main>
 
-<script src="data/puzzles.js?v=1"></script>
-<script src="js/grid.js?v=1"></script>
-<script src="js/renderer.js?v=1"></script>
-<script src="js/app.js?v=1"></script>
+<script src="data/puzzles.js?v=2"></script>
+<script src="js/grid.js?v=2"></script>
+<script src="js/renderer.js?v=2"></script>
+<script src="js/data-loader.js?v=2"></script>
+<script src="js/image-importer.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

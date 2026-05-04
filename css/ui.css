@@ -211,3 +211,87 @@ main {
 .nono-grid.nono-show-solution .nono-cell.solution-filled.filled {
   background: var(--color-filled);
 }
+
+/* ===== Панель импорта картинки ===== */
+
+.import-panel {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 6px;
+}
+.import-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.import-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .import-body { grid-template-columns: 1fr; }
+}
+.import-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.import-label {
+  font-size: 12px;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+#import-preview-orig {
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: #fff repeating-conic-gradient(#eee 0% 25%, transparent 0% 50%) 0 0/16px 16px;
+  border: 1px solid var(--color-panel-border);
+  border-radius: 4px;
+}
+#import-preview-canvas {
+  max-width: 100%;
+  border: 1px solid var(--color-panel-border);
+  border-radius: 4px;
+  background: #fff;
+}
+.import-stats {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.import-controls label {
+  display: block;
+  font-size: 13px;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+.import-controls label input[type="text"],
+.import-controls label select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 10px;
+  font-size: 14px;
+  background: var(--color-input-bg);
+  color: var(--color-fg);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 4px;
+  font-family: inherit;
+}
+.import-controls label input[type="range"] {
+  width: 100%;
+  margin-top: 4px;
+}
+.import-controls label input[type="checkbox"] {
+  margin-right: 6px;
+}
+.import-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}

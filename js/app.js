@@ -30,6 +30,15 @@
     document.getElementById('btn-show-solution').addEventListener('click', onShowSolution);
     document.getElementById('btn-print').addEventListener('click', () => window.print());
     document.getElementById('puzzle-select').addEventListener('change', onSelectChange);
+    document.getElementById('btn-delete-puzzle').addEventListener('click', onDeletePuzzle);
+
+    // Hook для image-importer: обновить список и переключиться на новый паззл.
+    window.onUserPuzzleAdded = function (puzzle) {
+      renderPuzzleSelect();
+      document.getElementById('puzzle-select').value = puzzle.id;
+      loadPuzzle(puzzle.id);
+      setStatus('Создан паззл «' + puzzle.name + '». Решайте!');
+    };
 
     // Восстанавливаем выбранный режим утолщений
     try {
@@ -53,12 +62,47 @@
   function renderPuzzleSelect() {
     const sel = document.getElementById('puzzle-select');
     sel.innerHTML = '';
-    for (const p of NG.PUZZLES) {
-      const opt = document.createElement('option');
-      opt.value = p.id;
-      const dims = NG.Grid.dimensions(p);
-      opt.textContent = p.name + ' (' + dims.width + '×' + dims.height + ')';
-      sel.appendChild(opt);
+    const userPuzzles = NG.PUZZLES.filter(p => p.isUser);
+    const builtinPuzzles = NG.PUZZLES.filter(p => !p.isUser);
+    if (userPuzzles.length > 0) {
+      const grp = document.createElement('optgroup');
+      grp.label = 'Свои';
+      for (const p of userPuzzles) {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        const dims = NG.Grid.dimensions(p);
+        opt.textContent = '✎ ' + p.name + ' (' + dims.width + '×' + dims.height + ')';
+        grp.appendChild(opt);
+      }
+      sel.appendChild(grp);
+    }
+    if (builtinPuzzles.length > 0) {
+      const grp = userPuzzles.length > 0 ? document.createElement('optgroup') : null;
+      if (grp) grp.label = 'Встроенные';
+      const target = grp || sel;
+      for (const p of builtinPuzzles) {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        const dims = NG.Grid.dimensions(p);
+        opt.textContent = p.name + ' (' + dims.width + '×' + dims.height + ')';
+        target.appendChild(opt);
+      }
+      if (grp) sel.appendChild(grp);
+    }
+  }
+
+  function onDeletePuzzle() {
+    if (!currentPuzzle || !currentPuzzle.isUser) return;
+    if (!confirm('Удалить паззл «' + currentPuzzle.name + '»?')) return;
+    NG.DataLoader.removeUserPuzzle(currentPuzzle.id);
+    renderPuzzleSelect();
+    if (NG.PUZZLES.length > 0) {
+      loadPuzzle(NG.PUZZLES[0].id);
+    } else {
+      currentPuzzle = null;
+      currentState = null;
+      document.getElementById('puzzle-container').innerHTML = '';
+      setStatus('Корпус пуст. Импортируйте картинку.');
     }
   }
 
@@ -73,6 +117,7 @@
     const dims = NG.Grid.dimensions(p);
     currentState = NG.Grid.blankState(dims.width, dims.height);
     renderBoard();
+    document.getElementById('btn-delete-puzzle').hidden = !p.isUser;
     setStatus('Кликайте по клеткам: ЛКМ — закрасить, ПКМ или Shift+ЛКМ — поставить ×.');
   }
 
