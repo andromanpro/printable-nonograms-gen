@@ -35,11 +35,21 @@ body.theme-dark {
 
 * { box-sizing: border-box; }
 
+:root { color-scheme: light; }
+body.theme-dark { color-scheme: dark; }
+
 html, body {
   margin: 0; padding: 0;
   background: var(--color-bg);
   color: var(--color-fg);
   font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+html { min-height: 100%; background: var(--color-bg); }
+body { min-height: 100vh; }
+/* Тёмный фон должен покрывать viewport даже когда body короче экрана. */
+body.theme-dark { background: var(--color-bg); }
+html:has(body.theme-dark) {
+  background: #1a1d24;
 }
 
 .controls {
