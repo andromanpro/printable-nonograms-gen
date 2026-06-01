@@ -195,3 +195,7 @@ printable-nonograms-gen/
 ### License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+🌐 [androman.pro](https://androman.pro) · ✈ [Telegram](https://t.me/andromanpro1c)
